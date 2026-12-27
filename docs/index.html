@@ -5,56 +5,91 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Berrechid Land Cover 2025</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="v3.css">
 </head>
 <body>
 <header class="top">
-  <div><p class="eyebrow" data-i18n="independent"></p><h1 data-i18n="title"></h1></div>
+  <a class="brand" href="#home">Berrechid</a>
+  <nav aria-label="Navigation">
+    <a href="#map-section" data-i18n="navMap"></a>
+    <a href="#analytics" data-i18n="navAnalytics"></a>
+    <a href="#method" data-i18n="navMethod"></a>
+    <a href="#downloads" data-i18n="downloads"></a>
+  </nav>
   <div class="languages" aria-label="Language / Langue">
-    <button type="button" id="en" lang="en">English</button>
-    <button type="button" id="fr" lang="fr">Français</button>
+    <button type="button" id="en" lang="en">EN</button>
+    <button type="button" id="fr" lang="fr">FR</button>
   </div>
 </header>
 <main>
-  <section class="stats" aria-label="Study overview">
-    <article><strong>2,546.63 <small>km²</small></strong><span data-i18n="studyArea"></span></article>
-    <article><strong>3</strong><span data-i18n="periodCount"></span></article>
-    <article><strong>4</strong><span data-i18n="classCount"></span></article>
+  <section id="home" class="hero">
+    <p class="eyebrow" data-i18n="independent"></p>
+    <h1 data-i18n="title"></h1>
+    <p data-i18n="intro"></p>
+    <div class="hero-links">
+      <a href="#map-section" data-i18n="navMap"></a>
+      <a href="#analytics" data-i18n="navAnalytics"></a>
+      <a href="#method" data-i18n="navMethod"></a>
+    </div>
   </section>
-  <section class="map-card card">
+  <section class="stats" aria-label="Study overview">
+    <article><strong><span data-count="2546.63" data-decimals="2">2,546.63</span> <small>km²</small></strong><span data-i18n="studyArea"></span></article>
+    <article><strong data-count="3">3</strong><span data-i18n="periodCount"></span></article>
+    <article><strong data-count="4">4</strong><span data-i18n="classCount"></span></article>
+    <article><strong><span data-i18n="about"></span> <span data-count="86">86</span> <small>km²</small></strong><span data-i18n="realBuilt"></span></article>
+  </section>
+  <section id="map-section" class="map-card card">
+    <h2 data-i18n="navMap"></h2>
     <div class="map-controls">
       <div><label for="view" data-i18n="mapView"></label><select id="view"></select></div>
       <div><label for="opacity" data-i18n="opacity"></label><input id="opacity" type="range" min="0" max="1" step="0.05" value="0.8"></div>
       <div><label for="basemap" data-i18n="basemap"></label><select id="basemap"></select></div>
+      <label class="compare-toggle"><input id="compare" type="checkbox"> <span data-i18n="compare"></span></label>
+    </div>
+    <div id="compare-controls" hidden>
+      <label><span data-i18n="before"></span><select id="before-period"></select></label>
+      <label><span data-i18n="after"></span><select id="after-period"></select></label>
+      <label><span data-i18n="swipe"></span><input id="swipe" type="range" min="0" max="100" value="50"></label>
     </div>
     <div id="map"></div>
     <div id="map-legend" class="map-legend"></div>
     <p class="map-caption" data-i18n="caption"></p>
   </section>
-  <section id="area-panel" class="card"><h2 data-i18n="areas"></h2><div id="area-chart"></div><p class="warning" data-i18n="builtWarning"></p><p class="note" data-i18n="areaNote"></p></section>
+  <section id="analytics" class="card wide">
+    <h2 data-i18n="navAnalytics"></h2>
+    <div class="chart-grid">
+      <article><h3 data-i18n="areas"></h3><label for="chart-period" data-i18n="periodCount"></label><select id="chart-period"></select>
+        <div class="chart-box"><canvas id="donut"></canvas></div><p class="warning" data-i18n="builtWarning"></p></article>
+      <article><h3 data-i18n="areaTrend"></h3><div class="chart-box"><canvas id="trend"></canvas></div><p class="warning" data-i18n="builtWarning"></p></article>
+    </div>
+  </section>
   <section class="card" id="panel" aria-live="polite"></section>
   <section class="card" id="transition-card">
     <div class="transition-layout">
-      <div>
-        <h2 data-i18n="transitions"></h2>
-        <select id="transition-view" aria-label="Transition period"></select>
-        <div id="heatmap" class="table-scroll"></div>
-      </div>
-      <section class="change-summary">
-        <h2 data-i18n="changeSummary"></h2>
-        <div id="change-summary"></div>
-        <p class="note" data-i18n="changeCaution"></p>
-      </section>
+      <div><h2 data-i18n="transitions"></h2><select id="transition-view" aria-label="Transition period"></select><div id="heatmap" class="table-scroll"></div></div>
+      <section class="change-summary"><h2 data-i18n="changeSummary"></h2><div id="change-summary"></div><p class="note" data-i18n="changeCaution"></p></section>
     </div>
   </section>
-  <details class="card limitations" open>
-    <summary data-i18n="limitations"></summary><ul id="limits"></ul>
-  </details>
+  <section id="method" class="card wide">
+    <h2 data-i18n="navMethod"></h2><div id="method-flow" class="method-flow"></div>
+  </section>
+  <details class="card limitations wide" open><summary data-i18n="limitations"></summary><ul id="limits"></ul></details>
+  <section id="downloads" class="card wide">
+    <h2 data-i18n="downloads"></h2>
+    <div class="download-links">
+      <a href="REPORT.md" download data-i18n="reportLink"></a>
+      <button id="areas-csv" type="button" data-i18n="areasCsv"></button>
+      <button id="transitions-csv" type="button" data-i18n="transitionsCsv"></button>
+      <a href="https://github.com/med-chaouki/berrechid-lulc">GitHub</a>
+    </div>
+  </section>
 </main>
-<footer><a href="https://github.com/med-chaouki/berrechid-lulc">GitHub</a><a href="https://github.com/med-chaouki/berrechid-lulc/blob/v2/report/REPORT.md" data-i18n="reportLink"></a></footer>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/chart.umd.js"></script>
 <script src="app.js"></script>
 <script src="dashboard.js"></script>
+<script src="v3.js"></script>
 </body>
 </html>

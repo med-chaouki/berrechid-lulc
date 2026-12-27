@@ -118,6 +118,7 @@ function show() {
       table([t.class, t.producer, t.user], t.classes.map((c,i) => [c, pct(acc.producer[i]), pct(acc.user[i])])) +
       '<p class="note">' + t.accuracyNote + '</p>';
   }
+  if (typeof updateSwipe === 'function') updateSwipe();
 }
 function setLanguage(lang) {
   language = lang;
@@ -141,7 +142,8 @@ function setLanguage(lang) {
   });
   if (selected) view.value = selected;
   if (selectedTransition) transition.value = selectedTransition;
-  chart(); show(); heatmap();
+  if (typeof refreshV3 === 'function') refreshV3();
+  show(); heatmap();
 }
 ['en', 'fr'].forEach(l => document.getElementById(l).onclick = () => setLanguage(l));
 view.onchange = show;

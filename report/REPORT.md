@@ -84,4 +84,4 @@ Post-classification comparison of P1-P2, P2-P3 and P1-P3; transition matrices ar
 - Areas are pixel counts, not error-adjusted estimates.
 
 ## 12. Conclusions
-P2 and P3 maps agree closely with the reference polygons. P1 is usable for water, vegetation and built-up, with caution for bare soil. Next improvements: a separate reference set per period, spatially random validation points, and error-adjusted area estimates.
+P2 and P3 maps agree closely with the reference polygons. P1 is usable for water and vegetation, with caution for bare soil. Built-up is strongly overestimated in all three periods. Next improvements include separate reference sets per period, spatially random validation points, and error-adjusted area estimates.
