@@ -25,11 +25,13 @@
     <div class="map-controls">
       <div><label for="view" data-i18n="mapView"></label><select id="view"></select></div>
       <div><label for="opacity" data-i18n="opacity"></label><input id="opacity" type="range" min="0" max="1" step="0.05" value="0.8"></div>
+      <div><label for="basemap" data-i18n="basemap"></label><select id="basemap"></select></div>
     </div>
     <div id="map"></div>
+    <div id="map-legend" class="map-legend"></div>
     <p class="map-caption" data-i18n="caption"></p>
   </section>
-  <section id="area-panel" class="card"><h2 data-i18n="areas"></h2><div id="area-chart"></div><p class="note" data-i18n="areaNote"></p></section>
+  <section id="area-panel" class="card"><h2 data-i18n="areas"></h2><div id="area-chart"></div><p class="warning" data-i18n="builtWarning"></p><p class="note" data-i18n="areaNote"></p></section>
   <section class="card" id="panel" aria-live="polite"></section>
   <section class="card" id="transition-card">
     <h2 data-i18n="transitions"></h2>
@@ -40,6 +42,7 @@
     <summary data-i18n="limitations"></summary><ul id="limits"></ul>
   </details>
 </main>
+<footer><a href="https://github.com/med-chaouki/berrechid-lulc">GitHub</a><a href="https://github.com/med-chaouki/berrechid-lulc/blob/v2/report/REPORT.md" data-i18n="reportLink"></a></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="app.js"></script>
 <script src="dashboard.js"></script>

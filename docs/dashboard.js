@@ -1,15 +1,44 @@
-Object.assign(words.en, { studyArea: 'Study area', periodCount: 'Periods', classCount: 'Classes' });
-Object.assign(words.fr, { studyArea: 'Zone étudiée', periodCount: 'Périodes', classCount: 'Classes' });
+Object.assign(words.en, {
+  studyArea: 'Study area', periodCount: 'Periods', classCount: 'Classes',
+  builtWarning: 'Built-up is strongly overestimated.',
+  accuracyNote: 'Measured on manual polygons only. A separate check of 150 random points found that only about 16% (P1) and 35% (P2, P3) of mapped built-up is really built.',
+  basemap: 'Basemap', streets: 'Streets', imagery: 'Esri World Imagery', reportLink: 'Study report'
+});
+Object.assign(words.fr, {
+  studyArea: 'Zone étudiée', periodCount: 'Périodes', classCount: 'Classes',
+  builtWarning: 'Le bâti est fortement surestimé.',
+  accuracyNote: 'Mesurée uniquement sur les polygones manuels. Un contrôle distinct de 150 points aléatoires a révélé que seuls environ 16 % (P1) et 35 % (P2, P3) du bâti cartographié sont réellement bâtis.',
+  basemap: 'Fond de carte', streets: 'Rues', imagery: 'Imagerie mondiale Esri', reportLink: 'Rapport de l’étude'
+});
 
 const map = L.map('map').setView([33.27, -7.6], 10);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-  { attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+const legend = L.control({ position: 'bottomleft' });
+legend.onAdd = () => document.getElementById('map-legend');
+legend.addTo(map);
+const baseLayers = {
+  streets: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    { attribution: '&copy; OpenStreetMap contributors' }),
+  imagery: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    { attribution: 'Tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community' })
+};
+let activeBase = 'streets';
+baseLayers[activeBase].addTo(map);
+const basemap = document.getElementById('basemap');
+basemap.onchange = () => {
+  map.removeLayer(baseLayers[activeBase]);
+  activeBase = basemap.value;
+  baseLayers[activeBase].addTo(map);
+};
 const view = document.getElementById('view');
 const opacity = document.getElementById('opacity');
 const transition = document.getElementById('transition-view');
 const panel = document.getElementById('panel');
 const params = new URLSearchParams(location.search);
-let language = params.get('lang') === 'fr' ? 'fr' : 'en', data, layer;
+let language = params.get('lang') === 'fr' ? 'fr' : 'en', data, layer, provinceBounds;
+function fitProvince() {
+  if (provinceBounds) map.fitBounds(provinceBounds, { padding: [12, 12] });
+  else if (data) map.fitBounds(data.bounds);
+}
 const pct = v => (100 * v).toFixed(1) + '%';
 const table = (head, rows, cls = '') => '<table class="' + cls + '"><thead><tr>' +
   head.map(h => '<th scope="col">' + h + '</th>').join('') + '</tr></thead><tbody>' +
@@ -20,7 +49,7 @@ function chart() {
   document.getElementById('area-chart').innerHTML = Object.entries(data.periods).map(([key, p]) =>
     '<div class="period-chart"><h3>' + key + ' · ' + t.periods[Number(key.slice(1)) - 1] + '</h3>' +
     t.classes.map((c, i) => '<div class="row"><span>' + c +
-      (i === 2 ? ' <span class="warning" title="' + t.limits[0] + '" aria-label="' + t.limits[0] + '">⚠</span>' : '') +
+      (i === 2 ? ' <span class="warning" title="' + t.builtWarning + '" aria-label="' + t.builtWarning + '">⚠</span>' : '') +
       '</span><div class="track"><div class="bar" style="width:' + (100 * p.area_km2[i] / max) +
       '%;background:' + data.colors[i] + '"></div></div><span>' + p.area_km2[i].toFixed(1) + ' km²</span></div>').join('') +
     '</div>').join('');
@@ -55,7 +84,7 @@ function show() {
     panel.innerHTML = '<h2>' + t.accuracy + ' · ' + key + '</h2><p>' + t.overall + ' ' +
       pct(acc.overall) + ' · Kappa ' + acc.kappa.toFixed(2) + '</p>' +
       table([t.class, t.producer, t.user], t.classes.map((c,i) => [c, pct(acc.producer[i]), pct(acc.user[i])])) +
-      '<p class="note">' + t.sample + '</p>';
+      '<p class="note">' + t.accuracyNote + '</p>';
   }
 }
 function setLanguage(lang) {
@@ -65,7 +94,11 @@ function setLanguage(lang) {
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t[el.dataset.i18n]; });
   ['en', 'fr'].forEach(l => document.getElementById(l).setAttribute('aria-pressed', String(l === lang)));
   document.getElementById('limits').innerHTML = t.limits.map(s => '<li>' + s + '</li>').join('');
+  basemap.replaceChildren(new Option(t.streets, 'streets'), new Option(t.imagery, 'imagery'));
+  basemap.value = activeBase;
   if (!data) return;
+  document.getElementById('map-legend').innerHTML = t.classes.map((c, i) =>
+    '<span><i style="background:' + data.colors[i] + '"></i>' + c + '</span>').join('');
   view.replaceChildren();
   transition.replaceChildren();
   Object.keys(data.periods).forEach((p, i) => view.add(new Option(p + ' · ' + t.periods[i], p)));
@@ -90,13 +123,20 @@ async function start() {
     data = await res.json();
     setLanguage(language);
     if ([...view.options].some(o => o.value === params.get('view'))) { view.value = params.get('view'); show(); }
-    map.fitBounds(data.bounds);
+    fitProvince();
     const boundary = await fetch('data/boundary.geojson');
-    if (boundary.ok) L.geoJSON(await boundary.json(), { style: { color: '#14B8A6', weight: 2, fill: false } }).addTo(map);
+    if (boundary.ok) {
+      const province = L.geoJSON(await boundary.json(), { style: { color: '#14B8A6', weight: 2, fill: false } }).addTo(map);
+      if (province.getBounds().isValid()) {
+        provinceBounds = province.getBounds();
+        fitProvince();
+      }
+    }
   } catch (e) {
     if (!data) panel.textContent = words[language].noData;
     else console.warn('Boundary could not be loaded', e);
   }
 }
 start();
-map.on('resize', () => { if (data) map.fitBounds(data.bounds); });
+map.on('resize', fitProvince);
+new ResizeObserver(() => map.invalidateSize()).observe(document.getElementById('map'));
