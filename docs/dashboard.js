@@ -17,7 +17,7 @@ Object.assign(words.fr, {
   changeCaution: 'Inclut des erreurs de classification. Les changements du bâti sont peu fiables.'
 });
 
-const map = L.map('map').setView([33.27, -7.6], 10);
+const map = L.map('map', { zoomSnap: 0.5 }).setView([33.27, -7.6], 10);
 const legend = L.control({ position: 'bottomleft' });
 legend.onAdd = () => document.getElementById('map-legend');
 legend.addTo(map);
@@ -44,7 +44,7 @@ let language = params.get('lang') === 'fr' ? 'fr' : 'en', data, layer, provinceB
 function fitProvince() {
   if (provinceBounds) {
     map.fitBounds(provinceBounds, { padding: [12, 12], animate: false });
-    if (window.innerWidth > 760) map.setZoom(map.getZoom() + 1, { animate: false });
+    if (window.innerWidth > 760) map.setZoom(map.getZoom() + 0.5, { animate: false });
   } else if (data) map.fitBounds(data.bounds);
 }
 const pct = v => (100 * v).toFixed(1) + '%';
