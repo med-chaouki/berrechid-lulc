@@ -16,6 +16,13 @@ a { color: var(--accent); }
 .chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .chart-grid article { min-width: 0; }
 .chart-box { position: relative; height: clamp(240px, 28vw, 390px); }
+.matrix-scroll { overflow-x: auto; }
+.confusion-table { table-layout: fixed; }
+.confusion-table th, .confusion-table td { text-align: center; padding: 8px 3px; overflow-wrap: anywhere; }
+.confusion-table th { font-size: .75rem; }
+.confusion-table td { border: 2px solid #172438; border-radius: 5px; }
+.confusion-table td small { display: block; color: #e5edf7; font-size: .7rem; }
+.confusion-table .correct-cell { box-shadow: inset 0 0 0 2px #5eead4; }
 .method-flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
 .method-flow article { background: #101c2c; border-top: 3px solid var(--accent); padding: 12px; border-radius: 8px; }
 .method-flow h3 { margin: 0; font-size: 1rem; }
@@ -27,6 +34,7 @@ a { color: var(--accent); }
 .swipe-handle { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; padding: 0; border-radius: 50%; background: #172438; color: white; border: 2px solid white; pointer-events: auto; touch-action: none; cursor: ew-resize; }
 .compare-toggle { display: flex; align-items: center; padding-bottom: 8px; }
 @media (max-width: 760px) {
+  main { grid-template-columns: minmax(0, 1fr); }
   .top { gap: 6px; padding: 8px 12px; }
   .top nav { order: 3; width: 100%; gap: 12px; font-size: .8rem; }
   .hero { margin-top: 8px; padding: 22px 16px; }

@@ -5,6 +5,8 @@ Object.assign(words.en, {
   basemap: 'Basemap', streets: 'Streets', imagery: 'Esri World Imagery', reportLink: 'Study report',
   changeSummary: 'Change summary', changedShare: 'Changed area', netChange: 'Net change',
   largestTransition: 'Largest transition',
+  confusion: 'Confusion matrix', referenceMap: 'Reference / map',
+  matrixNote: 'Test pixels from manual polygons, not a province-wide check.',
   changeCaution: 'Includes classification errors. Built-up change is unreliable.'
 });
 Object.assign(words.fr, {
@@ -14,6 +16,8 @@ Object.assign(words.fr, {
   basemap: 'Fond de carte', streets: 'Rues', imagery: 'Imagerie mondiale Esri', reportLink: 'Rapport de l’étude',
   changeSummary: 'Résumé des changements', changedShare: 'Surface modifiée', netChange: 'Variation nette',
   largestTransition: 'Transition principale',
+  confusion: 'Matrice de confusion', referenceMap: 'Référence / carte',
+  matrixNote: 'Pixels de test issus des polygones manuels, sans contrôle à l’échelle de la province.',
   changeCaution: 'Inclut des erreurs de classification. Les changements du bâti sont peu fiables.'
 });
 
@@ -97,6 +101,28 @@ function changeSummary() {
     '<p><strong>' + t.largestTransition + '</strong><br>' + t.classes[largest.from] + ' → ' +
     t.classes[largest.to] + ' · ' + largest.value.toFixed(1) + ' km²</p>';
 }
+function accuracyTable(key) {
+  const t = words[language], acc = data.accuracy[key];
+  return '<h2>' + t.accuracy + ' · ' + key + '</h2><p>' + t.overall + ' ' +
+    pct(acc.overall) + ' · Kappa ' + acc.kappa.toFixed(2) + '</p>' +
+    table([t.class, t.producer, t.user], t.classes.map((c,i) => [c, pct(acc.producer[i]), pct(acc.user[i])])) +
+    '<p class="note">' + t.accuracyNote + '</p>';
+}
+function confusionMatrix(key) {
+  const t = words[language], matrix = data.accuracy[key].matrix;
+  const head = [t.referenceMap, ...t.classes].map(c => '<th scope="col">' + c + '</th>').join('');
+  const rows = matrix.map((row, i) => {
+    const total = row.reduce((a, b) => a + b, 0);
+    return '<tr><th scope="row">' + t.classes[i] + '</th>' + row.map((count, j) => {
+      const share = total ? count / total : 0;
+      return '<td class="' + (i === j ? 'correct-cell' : '') + '" style="background-color:rgba(20,184,166,' +
+        (0.08 + 0.55 * share) + ')">' + count + '<small>' + pct(share) + '</small></td>';
+    }).join('') + '</tr>';
+  }).join('');
+  document.getElementById('matrix-panel').innerHTML = '<h2>' + t.confusion + ' · ' + key + '</h2>' +
+    '<div class="matrix-scroll"><table class="confusion-table"><thead><tr>' + head +
+    '</tr></thead><tbody>' + rows + '</tbody></table></div><p class="note">' + t.matrixNote + '</p>';
+}
 function show() {
   if (!data) return;
   const t = words[language], key = view.value, change = key.includes('_');
@@ -108,16 +134,14 @@ function show() {
     panel.innerHTML = '<h2>' + t.changed + '</h2><p>' + item.changed_km2.toFixed(1) +
       ' km²</p><p class="note">' + t.changeNote + '</p>' +
       '<h2>' + t.gains + ' (km²)</h2>' + table([t.class, 'km²'], t.classes.map((c,i) => [c, item.gain_km2[i].toFixed(1)])) +
-      '<h2>' + t.losses + ' (km²)</h2>' + table([t.class, 'km²'], t.classes.map((c,i) => [c, item.loss_km2[i].toFixed(1)]));
+      '<h2>' + t.losses + ' (km²)</h2>' + table([t.class, 'km²'], t.classes.map((c,i) => [c, item.loss_km2[i].toFixed(1)])) +
+      accuracyTable(key.split('_')[1]);
     transition.value = key;
     heatmap();
   } else {
-    const acc = data.accuracy[key];
-    panel.innerHTML = '<h2>' + t.accuracy + ' · ' + key + '</h2><p>' + t.overall + ' ' +
-      pct(acc.overall) + ' · Kappa ' + acc.kappa.toFixed(2) + '</p>' +
-      table([t.class, t.producer, t.user], t.classes.map((c,i) => [c, pct(acc.producer[i]), pct(acc.user[i])])) +
-      '<p class="note">' + t.accuracyNote + '</p>';
+    panel.innerHTML = accuracyTable(key);
   }
+  confusionMatrix(change ? key.split('_')[1] : key);
   if (typeof updateSwipe === 'function') updateSwipe();
 }
 function setLanguage(lang) {
