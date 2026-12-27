@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Berrechid Land Cover 2025</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div><p class="eyebrow" data-i18n="independent"></p><h1 data-i18n="title"></h1></div>
+  <div class="languages" aria-label="Language / Langue">
+    <button type="button" id="en" lang="en">English</button>
+    <button type="button" id="fr" lang="fr">Français</button>
+  </div>
+</header>
+<main>
+  <aside>
+    <section class="controls">
+      <label for="view" data-i18n="mapView"></label><select id="view"></select>
+      <label for="opacity" data-i18n="opacity"></label><input id="opacity" type="range" min="0" max="1" step="0.05" value="0.8">
+    </section>
+    <div id="panel" aria-live="polite"></div>
+    <details class="limitations" open>
+      <summary data-i18n="limitations"></summary>
+      <ul id="limits"></ul>
+    </details>
+  </aside>
+  <section class="map-wrap" aria-label="Map / Carte">
+    <div id="map"></div>
+    <p class="map-caption" data-i18n="caption"></p>
+  </section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
