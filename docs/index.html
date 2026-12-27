@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Berrechid Land Cover 2025</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -34,9 +35,18 @@
   <section id="area-panel" class="card"><h2 data-i18n="areas"></h2><div id="area-chart"></div><p class="warning" data-i18n="builtWarning"></p><p class="note" data-i18n="areaNote"></p></section>
   <section class="card" id="panel" aria-live="polite"></section>
   <section class="card" id="transition-card">
-    <h2 data-i18n="transitions"></h2>
-    <select id="transition-view" aria-label="Transition period"></select>
-    <div id="heatmap" class="table-scroll"></div>
+    <div class="transition-layout">
+      <div>
+        <h2 data-i18n="transitions"></h2>
+        <select id="transition-view" aria-label="Transition period"></select>
+        <div id="heatmap" class="table-scroll"></div>
+      </div>
+      <section class="change-summary">
+        <h2 data-i18n="changeSummary"></h2>
+        <div id="change-summary"></div>
+        <p class="note" data-i18n="changeCaution"></p>
+      </section>
+    </div>
   </section>
   <details class="card limitations" open>
     <summary data-i18n="limitations"></summary><ul id="limits"></ul>

@@ -2,13 +2,19 @@ Object.assign(words.en, {
   studyArea: 'Study area', periodCount: 'Periods', classCount: 'Classes',
   builtWarning: 'Built-up is strongly overestimated.',
   accuracyNote: 'Measured on manual polygons only. A separate check of 150 random points found that only about 16% (P1) and 35% (P2, P3) of mapped built-up is really built.',
-  basemap: 'Basemap', streets: 'Streets', imagery: 'Esri World Imagery', reportLink: 'Study report'
+  basemap: 'Basemap', streets: 'Streets', imagery: 'Esri World Imagery', reportLink: 'Study report',
+  changeSummary: 'Change summary', changedShare: 'Changed area', netChange: 'Net change',
+  largestTransition: 'Largest transition',
+  changeCaution: 'Includes classification errors. Built-up change is unreliable.'
 });
 Object.assign(words.fr, {
   studyArea: 'Zone étudiée', periodCount: 'Périodes', classCount: 'Classes',
   builtWarning: 'Le bâti est fortement surestimé.',
   accuracyNote: 'Mesurée uniquement sur les polygones manuels. Un contrôle distinct de 150 points aléatoires a révélé que seuls environ 16 % (P1) et 35 % (P2, P3) du bâti cartographié sont réellement bâtis.',
-  basemap: 'Fond de carte', streets: 'Rues', imagery: 'Imagerie mondiale Esri', reportLink: 'Rapport de l’étude'
+  basemap: 'Fond de carte', streets: 'Rues', imagery: 'Imagerie mondiale Esri', reportLink: 'Rapport de l’étude',
+  changeSummary: 'Résumé des changements', changedShare: 'Surface modifiée', netChange: 'Variation nette',
+  largestTransition: 'Transition principale',
+  changeCaution: 'Inclut des erreurs de classification. Les changements du bâti sont peu fiables.'
 });
 
 const map = L.map('map').setView([33.27, -7.6], 10);
@@ -36,8 +42,10 @@ const panel = document.getElementById('panel');
 const params = new URLSearchParams(location.search);
 let language = params.get('lang') === 'fr' ? 'fr' : 'en', data, layer, provinceBounds;
 function fitProvince() {
-  if (provinceBounds) map.fitBounds(provinceBounds, { padding: [12, 12] });
-  else if (data) map.fitBounds(data.bounds);
+  if (provinceBounds) {
+    map.fitBounds(provinceBounds, { padding: [12, 12], animate: false });
+    if (window.innerWidth > 760) map.setZoom(map.getZoom() + 1, { animate: false });
+  } else if (data) map.fitBounds(data.bounds);
 }
 const pct = v => (100 * v).toFixed(1) + '%';
 const table = (head, rows, cls = '') => '<table class="' + cls + '"><thead><tr>' +
@@ -64,6 +72,30 @@ function heatmap() {
       v.toFixed(1) + '</td>').join('') + '</tr>').join('');
   document.getElementById('heatmap').innerHTML = '<table class="heat"><thead><tr>' + head +
     '</tr></thead><tbody>' + rows + '</tbody></table><p class="note">km²</p>';
+  changeSummary();
+}
+function changeSummary() {
+  const t = words[language], item = data.changes[transition.value], matrix = item.matrix_km2;
+  const total = matrix.flat().reduce((a, b) => a + b, 0);
+  const net = item.gain_km2.map((gain, i) => gain - item.loss_km2[i]);
+  const scale = Math.max(...net.map(Math.abs), 1);
+  let largest = { value: -1, from: 0, to: 0 };
+  matrix.forEach((row, from) => row.forEach((value, to) => {
+    if (from !== to && value > largest.value) largest = { value, from, to };
+  }));
+  const rows = net.map((v, i) => {
+    const width = 50 * Math.abs(v) / scale;
+    const sign = v > 0 ? '+' : v < 0 ? '−' : '';
+    return '<div class="net-row"><span>' + t.classes[i] + '</span><div class="net-track">' +
+      '<i style="' + (v < 0 ? 'right:50%' : 'left:50%') + ';width:' + width +
+      '%;background:' + data.colors[i] + '"></i></div><span>' + sign + Math.abs(v).toFixed(1) + '</span></div>';
+  }).join('');
+  document.getElementById('change-summary').innerHTML =
+    '<p><strong>' + t.changedShare + '</strong><br>' + item.changed_km2.toFixed(1) +
+    ' km² · ' + (100 * item.changed_km2 / total).toFixed(1) + '%</p>' +
+    '<p><strong>' + t.netChange + ' (km²)</strong></p>' + rows +
+    '<p><strong>' + t.largestTransition + '</strong><br>' + t.classes[largest.from] + ' → ' +
+    t.classes[largest.to] + ' · ' + largest.value.toFixed(1) + ' km²</p>';
 }
 function show() {
   if (!data) return;
