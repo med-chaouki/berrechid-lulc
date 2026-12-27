@@ -14,7 +14,7 @@ const words = {
     areaNote: 'Areas are pixel counts without classification-error adjustment.',
     noData: 'Map data are unavailable. Build docs/data using scripts/prepare_web_data.py.',
     limits: [
-      'Mapped built-up area falls from 392 to 243 km² between P1 and P3. This is likely mostly classification error, not real change.',
+      'A check of 150 random points suggests about 86 km² of real built-up (approximate). Only about 16% (P1) and 35% (P2, P3) of pixels mapped as built-up are really built. Built-up areas and changes are strongly overestimated.',
       'P1 misses about two thirds of reference bare-soil pixels, mostly mapped as vegetation or built-up.',
       'Pixels within a polygon are similar, so accuracy is probably optimistic. Water has only 60 test pixels.',
       'The NDVI thresholds and P1 reference correction were decided after initial test results. The test set is not fully independent of the method.',
@@ -38,7 +38,7 @@ const words = {
     areaNote: 'Les superficies sont des comptages de pixels sans correction des erreurs de classification.',
     noData: 'Données cartographiques indisponibles. Exécutez scripts/prepare_web_data.py.',
     limits: [
-      'La superficie bâtie cartographiée passe de 392 à 243 km² entre P1 et P3. Cette baisse reflète probablement surtout des erreurs de classification, sans changement réel notable.',
+      'Un contrôle de 150 points aléatoires suggère environ 86 km² de bâti réel (estimation approximative). Seuls environ 16 % (P1) et 35 % (P2, P3) des pixels cartographiés comme bâtis le sont réellement. Les superficies bâties et leurs changements sont fortement surestimés.',
       'En P1, environ deux tiers des pixels de référence du sol nu sont manqués, surtout classés en végétation ou en bâti.',
       'Les pixels d’un même polygone se ressemblent, ce qui rend l’exactitude probablement optimiste. L’eau compte seulement 60 pixels de test.',
       'Les seuils NDVI et la correction de référence P1 ont été décidés après les premiers résultats. Le test n’est pas entièrement indépendant de la méthode.',

@@ -75,7 +75,7 @@ See [RESULTS_AREAS.md](RESULTS_AREAS.md), generated from the exported maps.
 Post-classification comparison of P1-P2, P2-P3 and P1-P3; transition matrices are in [RESULTS_AREAS.md](RESULTS_AREAS.md). Changes mix real seasonal dynamics with classification errors from both dates. Transitions involving bare soil in P1 are especially unreliable.
 
 ## 11. Limitations
-- Mapped built-up area falls from 392 to 243 km² between P1 and P3. This is likely mostly classification error, not real change.
+- A check of 150 random points suggests about 86 km² of real built-up (approximate). Only about 16% (P1) and 35% (P2, P3) of pixels mapped as built-up are really built. Built-up areas and changes are strongly overestimated.
 - P1 misses about two thirds of reference bare-soil pixels (mostly mapped as vegetation or built-up).
 - Pixels from one polygon are similar to each other, so accuracy is probably optimistic. Water has only 60 test pixels.
 - The NDVI thresholds and the P1 reference correction were decided after first test results, so the test set is not fully independent of the method.
